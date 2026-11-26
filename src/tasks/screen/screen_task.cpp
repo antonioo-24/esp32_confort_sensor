@@ -2,7 +2,11 @@
 #include "config/common_res.h"
 #include <U8g2lib.h>
 
-U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+#ifdef OLED042
+    U8G2_SSD1306_72X40_ER_F_HW_I2C u8g2(U8G2_R0, -1, 6, 5);
+#else
+    U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+#endif
 
 extern QueueHandle_t xQueue1;
 static temp_hum_obj_t ambiental_data;
@@ -27,9 +31,12 @@ void vTaskScreen(void *parameter){
 
 static void screen_setup(){
     u8g2.begin();
-    u8g2.drawCircle(20, 20, 10);
-    u8g2.setFont(u8g2_font_ncenB08_tr);
-
+    #ifdef OLED042
+    u8g2.setFont(u8g2_font_open_iconic_all_4x_t);
+    #else
+    u8g2.setFont(u8g2_font_courB08_tf);
+    #endif
+    u8g2.drawUTF8(0, 0, "HOLA");
     if (xQueue1 == NULL){
         while(1) delay(2000);
     }
@@ -41,10 +48,10 @@ static void write_to_screen(){
     char line3[32] = {'\0'};
     char line4[32] = {'\0'};
 
-    sprintf(line1, "Temperatura: %.2f ºC\0", ambiental_data.temperature);
-    sprintf(line2, "   media: %.2f ºC\0", ambiental_data.mean_temp);
-    sprintf(line3, "Humedad:     %.2f %rH\0", ambiental_data.humidity);
-    sprintf(line4, "   media: %.2f %rH\0", ambiental_data.mean_hum);
+    sprintf(line1, "Temperatura: %.2fºC", ambiental_data.temperature);
+    sprintf(line2, "   media: %.2fºC", ambiental_data.mean_temp);
+    sprintf(line3, "Humedad: %.2f %%rH", ambiental_data.humidity);
+    sprintf(line4, "   media: %.2f %%rH", ambiental_data.mean_hum);
  
     u8g2.clearBuffer();
     u8g2.drawUTF8(0, 10, line1);
@@ -52,5 +59,6 @@ static void write_to_screen(){
 
     u8g2.drawUTF8(0, 40, line3);
     u8g2.drawUTF8(0, 55, line4);
+
     u8g2.sendBuffer();
 }

@@ -6,8 +6,6 @@
 #include "tasks/ambiental/ambiental_task.h"
 
 QueueHandle_t xQueue1;
-static temp_hum_obj_t ambient_data;
-
 TaskHandle_t ScreenTaskHandle = NULL;
 TaskHandle_t AmbientalTaskHandle = NULL;
 
