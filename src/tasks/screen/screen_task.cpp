@@ -8,7 +8,7 @@
     U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
 #endif
 
-extern QueueHandle_t xQueue1;
+extern QueueHandle_t xQueueScreen;
 static temp_hum_obj_t ambiental_data;
 
 static void screen_setup();
@@ -19,9 +19,7 @@ void vTaskScreen(void *parameter){
     delay(3000);
 
     for (;;){
-        while (xQueueReceive(xQueue1, &ambiental_data, 0) != pdTRUE){
-            delay(300);
-        }
+        xQueueReceive(xQueueScreen, &ambiental_data, portMAX_DELAY);
 
         Serial.printf("[SCREEN] Temperature: %f \r\n", ambiental_data.temperature);
         Serial.printf("[SCREEN] Humidity: %f \r\n", ambiental_data.humidity);
@@ -37,7 +35,7 @@ static void screen_setup(){
     u8g2.setFont(u8g2_font_courB08_tf);
     #endif
     u8g2.drawUTF8(0, 0, "HOLA");
-    if (xQueue1 == NULL){
+    if (xQueueScreen == NULL){
         while(1) delay(2000);
     }
 }

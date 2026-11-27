@@ -4,10 +4,13 @@
 #include "config/common_res.h"
 #include "tasks/screen/screen_task.h"
 #include "tasks/ambiental/ambiental_task.h"
+#include "tasks/mqtt/mqtt_task.h"
 
-QueueHandle_t xQueue1;
+QueueHandle_t xQueueScreen = NULL;
+QueueHandle_t xQueueMqtt = NULL;
 TaskHandle_t ScreenTaskHandle = NULL;
 TaskHandle_t AmbientalTaskHandle = NULL;
+TaskHandle_t MqttTaskHandle = NULL;
 
 const int BUZZER_PIN = 0;
 const int LED_PIN = 8;
@@ -42,9 +45,16 @@ void setup() {
     // pinMode(LED_PIN, OUTPUT);
     // pinMode(PIR_PIN, INPUT);
     // pinMode(BUZZER_PIN, OUTPUT);
-    xQueue1 = xQueueCreate(5, sizeof(temp_hum_obj_t));
+    xQueueScreen = xQueueCreate(1, sizeof(temp_hum_obj_t));
+    xQueueMqtt = xQueueCreate(1, sizeof(temp_hum_obj_t));
+    if (xQueueScreen == NULL || xQueueMqtt == NULL) {
+        Serial.println("Could not create data queues");
+        return;
+    }
+
     xTaskCreateUniversal(vTaskScreen, "Screen Task", 4096, NULL, 2, &ScreenTaskHandle, 0);
     xTaskCreateUniversal(vTaskAmbiental, "Ambiental Task", 4096, NULL, 2, &AmbientalTaskHandle, 0);
+    xTaskCreateUniversal(vTaskMqtt, "MQTT Task", 6144, NULL, 2, &MqttTaskHandle, 0);
 }
 
 void loop() {

@@ -19,7 +19,8 @@
     Adafruit_AHTX0 aht;
 #endif
 
-extern QueueHandle_t xQueue1;
+extern QueueHandle_t xQueueScreen;
+extern QueueHandle_t xQueueMqtt;
 static temp_hum_obj_t ambient_data;
 
 static void task_setup();
@@ -46,8 +47,8 @@ void vTaskAmbiental(void *parameter){
 #ifndef SHT31X
 static void readAHT(){
     sensors_event_t humidity, temp;
-    uint8_t result = 0;
     Serial.println("Reading. . .");
+    const uint8_t result = aht.getEvent(&humidity, &temp);
 
     if (result){
         ambient_data.humidity = humidity.relative_humidity;
@@ -56,7 +57,8 @@ static void readAHT(){
         ambient_data.mean_temp = ((ambient_data.mean_temp * meditions) + ambient_data.temperature) / (meditions + 1);
         meditions++;
 
-        xQueueSend(xQueue1, &ambient_data, 0);
+        xQueueOverwrite(xQueueScreen, &ambient_data);
+        xQueueOverwrite(xQueueMqtt, &ambient_data);
         Serial.print("Temperature: "); Serial.print(ambient_data.temperature); Serial.println(" ºC");
         Serial.print("Humidity: "); Serial.print(ambient_data.humidity); Serial.println("% rH");
     }
@@ -87,7 +89,8 @@ static void readSHT31X(){
 
         meditions++;
 
-        xQueueSend(xQueue1, &ambient_data, 0);
+        xQueueOverwrite(xQueueScreen, &ambient_data);
+        xQueueOverwrite(xQueueMqtt, &ambient_data);
 
         Serial.print("Temperature: ");
         Serial.print(ambient_data.temperature);
