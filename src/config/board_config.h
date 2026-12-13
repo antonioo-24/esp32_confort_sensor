@@ -6,5 +6,6 @@
 #else
 #define BUTTON_PIN (GPIO_NUM_0)
 #define I2C_SDA_PIN (GPIO_NUM_8)
-#define I2C_SCL_PIN (GPIO_NUM_9)
+#define I2C_SCL_PIN (GPIO_NUM_10)
 #endif
+#define POWER_BUTTON_PIN (GPIO_NUM_9)

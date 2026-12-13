@@ -12,6 +12,7 @@
 extern QueueHandle_t xQueueScreen;
 static temp_hum_obj_t ambiental_data;
 static bool showHumidity = false;
+static bool screenOn = true;
 
 static void screen_setup();
 static void write_to_screen();
@@ -24,8 +25,11 @@ void vTaskScreen(void *parameter){
     delay(3000);
 
     pinMode(BUTTON_PIN, INPUT_PULLUP);
+    pinMode(POWER_BUTTON_PIN, INPUT_PULLUP);
     bool lastButton = digitalRead(BUTTON_PIN);
     unsigned long lastPress = 0;
+    bool lastPowerButton = digitalRead(POWER_BUTTON_PIN);
+    unsigned long lastPowerPress = 0;
     bool hasData = false;
     #ifndef OLED042
     int lastMinute = -1;
@@ -60,6 +64,17 @@ void vTaskScreen(void *parameter){
             }
         }
         lastButton = button;
+
+        const bool powerButton = digitalRead(POWER_BUTTON_PIN);
+        if (lastPowerButton == HIGH && powerButton == LOW && millis() - lastPowerPress > 200){
+            lastPowerPress = millis();
+            screenOn = !screenOn;
+            u8g2.setPowerSave(!screenOn);
+            if (screenOn && hasData){
+                write_to_screen();
+            }
+        }
+        lastPowerButton = powerButton;
     }
 }
 
@@ -77,6 +92,10 @@ static void screen_setup(){
 }
 
 static void write_to_screen(){
+    if (!screenOn){
+        return;
+    }
+
     char line1[32] = {'\0'};
     char line2[32] = {'\0'};
 

@@ -39,6 +39,7 @@ void i2c_address_scanner(){
 
 void setup() {
     Serial.begin(115200);
+    Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
     // digitalWrite(LED_PIN, LOW);
 
