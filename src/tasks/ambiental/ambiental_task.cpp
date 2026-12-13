@@ -13,8 +13,7 @@
 #include "ambiental_task.h"
 
 #ifdef SHT31X
-    TwoWire I2C_SHT31 = TwoWire(1);
-    Adafruit_SHT31 sht31 = Adafruit_SHT31(&I2C_SHT31);
+    Adafruit_SHT31 sht31 = Adafruit_SHT31();
 #else
     Adafruit_AHTX0 aht;
 #endif
@@ -55,6 +54,7 @@ static void readAHT(){
         ambient_data.mean_hum = ((ambient_data.mean_hum * meditions) + ambient_data.humidity) / (meditions + 1);
         ambient_data.temperature = temp.temperature;
         ambient_data.mean_temp = ((ambient_data.mean_temp * meditions) + ambient_data.temperature) / (meditions + 1);
+        ambient_data.timestamp = currentEpochOrZero();
         meditions++;
 
         xQueueOverwrite(xQueueScreen, &ambient_data);
@@ -87,6 +87,8 @@ static void readSHT31X(){
             ((ambient_data.mean_temp * meditions) + ambient_data.temperature)
             / (meditions + 1);
 
+        ambient_data.timestamp = currentEpochOrZero();
+
         meditions++;
 
         xQueueOverwrite(xQueueScreen, &ambient_data);
@@ -111,9 +113,10 @@ static void task_setup(){
     ambient_data.mean_hum = 0;
     ambient_data.temperature = 0;
     ambient_data.mean_temp = 0;
+    ambient_data.timestamp = 0;
     
     #ifdef SHT31X
-        I2C_SHT31.begin(I2C_SDA_PIN, I2C_SCL_PIN, 100000);
+        sht31.begin();
         uint8_t initalized = sht31.begin(SHT31_I2C_ADDR);
         if (!initalized) {
             while (1) {

@@ -8,3 +8,15 @@ constexpr uint16_t MQTT_PORT = 1883;
 constexpr char MQTT_USER[] = "USER";
 constexpr char MQTT_PASSWORD[] = "PASSWD";
 constexpr char MQTT_TOPIC[] = "TOPIC";
+
+
+
+
+
+
+
+
+
+constexpr char NTP_SERVER[] = "pool.ntp.org";
+// Zona horaria POSIX. Por defecto: España peninsular (CET/CEST).
+constexpr char TZ_INFO[] = "CET-1CEST,M3.5.0,M10.5.0/3";
