@@ -126,9 +126,9 @@ static void write_to_screen(){
     }
 
     u8g2.clearBuffer();
-    u8g2.drawUTF8(0, 14, line1);
-    u8g2.drawUTF8(0, 34, line2);
-    u8g2.drawUTF8(0, 54, line3);
+    u8g2.drawUTF8(5, 20, line1);
+    u8g2.drawUTF8(5, 44, line2);
+    u8g2.drawUTF8(5, 54, line3);
     draw_clock();
     u8g2.sendBuffer();
     #endif
